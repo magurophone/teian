@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ネットショップ構築 費用比較</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; font-size: 14px; color: #1a1a1a; background: #f7f6f3; padding: 2rem; }
+  h1 { font-size: 18px; font-weight: 600; margin-bottom: 0.25rem; }
+  .subtitle { font-size: 12px; color: #888; margin-bottom: 2rem; }
+
+  /* ---- サマリーカード ---- */
+  .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 2rem; }
+  .card { background: #fff; border-radius: 10px; padding: 1rem 1.25rem; border: 1px solid #e8e6e0; }
+  .card-label { font-size: 11px; color: #888; margin-bottom: 6px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+  .card-value { font-size: 22px; font-weight: 700; }
+  .card-value.red { color: #c0392b; }
+  .card-sub { font-size: 11px; color: #aaa; margin-top: 4px; }
+
+  /* ---- セクション ---- */
+  section { background: #fff; border-radius: 10px; border: 1px solid #e8e6e0; margin-bottom: 1.5rem; overflow: hidden; }
+  section h2 { font-size: 13px; font-weight: 600; padding: 0.75rem 1rem; background: #f0ede8; border-bottom: 1px solid #e8e6e0; letter-spacing: 0.03em; }
+
+  /* ---- PC テーブル ---- */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; min-width: 580px; }
+  th { font-size: 11px; font-weight: 600; color: #888; text-align: left; padding: 8px 12px; border-bottom: 1px solid #f0ede8; background: #faf9f7; white-space: nowrap; }
+  th.right, td.right { text-align: right; }
+  td { padding: 9px 12px; border-bottom: 1px solid #f5f4f1; font-size: 13px; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .note { font-size: 11px; color: #999; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .self { background: #e8f0fd; color: #1a56db; }
+  .na   { background: #f0ede8; color: #bbb; }
+  .cost-paid { color: #c0392b; font-weight: 600; }
+  .cost-free { color: #aaa; }
+  .total-row td { font-weight: 700; background: #faf9f7; }
+  .ongoing td:first-child { font-weight: 500; }
+
+  /* 工数内訳グリッド（PC） */
+  .kosu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #e8e6e0; }
+  .kosu-grid > div { background: #fff; padding: 1rem; }
+  .kosu-grid table { min-width: 0; }
+
+  /* ---- スマホ タブUI ---- */
+  .sp-tabs { display: none; }
+
+  @media (max-width: 640px) {
+    body { padding: 0.85rem; }
+    h1 { font-size: 15px; }
+    .subtitle { font-size: 11px; margin-bottom: 1.2rem; }
+
+    /* サマリーを縦積み */
+    .summary { grid-template-columns: 1fr; gap: 8px; }
+    .card-value { font-size: 20px; }
+
+    /* PCテーブルを非表示 → SPタブを表示 */
+    .pc-only { display: none; }
+    .sp-tabs { display: block; }
+
+    /* タブバー */
+    .tab-bar {
+      display: flex;
+      border-bottom: 2px solid #e8e6e0;
+      background: #faf9f7;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 0.65rem 0.4rem;
+      font-size: 12px;
+      font-weight: 500;
+      color: #aaa;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      cursor: pointer;
+      text-align: center;
+      transition: color 0.15s, border-color 0.15s;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-btn.active { color: #1a1a1a; border-bottom-color: #1a1a1a; }
+
+    /* タブパネル */
+    .tab-panel { display: none; padding: 0; }
+    .tab-panel.active { display: block; }
+
+    /* 行リスト */
+    .sp-section-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: #999;
+      padding: 0.4rem 1rem;
+      background: #f7f5f0;
+      letter-spacing: 0.05em;
+    }
+    .sp-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid #f5f4f1;
+      font-size: 12.5px;
+    }
+    .sp-row:last-child { border-bottom: none; }
+    .sp-row-label { color: #666; flex-shrink: 0; max-width: 45%; font-size: 12px; }
+    .sp-row-value { text-align: right; font-size: 12px; }
+    .sp-row-value .sub { display: block; font-size: 10px; color: #999; margin-top: 2px; }
+
+    /* 工数テーブル（スマホでも3列なので横スクロール） */
+    .kosu-grid { grid-template-columns: 1fr; }
+    .kosu-grid table { min-width: 280px; }
+    .kosu-title { font-size: 12px; font-weight: 600; margin-bottom: 0.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>ネットショップ構築 費用比較表</h1>
+<p class="subtitle">時間単価 3,000円/h ベース　※独自ECはCloudflare利用想定</p>
+
+<!-- サマリー -->
+<div class="summary">
+  <div class="card">
+    <div class="card-label">BASE</div>
+    <div class="card-value">ほぼ0円</div>
+    <div class="card-sub">技術料が発生する作業がほぼない</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Shopify</div>
+    <div class="card-value">2〜6万円</div>
+    <div class="card-sub">テーマカスタマイズ・多言語対応が必要な場合のみ発生</div>
+  </div>
+  <div class="card">
+    <div class="card-label">独自EC（Sanity構成）</div>
+    <div class="card-value red">8〜12万円</div>
+    <div class="card-sub">Sanity + Next.js + Stripe・ランニングコスト0円〜（独自ドメインなら約1,500円/年）</div>
+  </div>
+</div>
+
+<!-- ===== プラン別比較 ===== -->
+<section>
+  <h2>プラン別 費用・対応比較</h2>
+
+  <!-- PC版テーブル -->
+  <div class="table-wrap pc-only">
+  <table>
+    <thead>
+      <tr>
+        <th style="width:22%">項目</th>
+        <th style="width:20%">BASE</th>
+        <th style="width:20%">Shopify</th>
+        <th style="width:20%">独自EC（Sanity構成）</th>
+        <th>備考</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background:#f7f5f0;"><td colspan="5" style="font-size:11px;font-weight:600;color:#999;padding:0.4rem 1rem;">デザイン</td></tr>
+      <tr>
+        <td>デザインカスタマイズ幅</td>
+        <td><span style="letter-spacing:2px;color:#c8a400;">●●</span><span style="letter-spacing:2px;color:#ccc;">●●●</span><br><span style="font-size:11px;color:#999;">テーマ選択のみ。カラー・フォント変更は一部可。HTMLは触れない</span></td>
+        <td><span style="letter-spacing:2px;color:#c8a400;">●●●●</span><span style="letter-spacing:2px;color:#ccc;">●</span><br><span style="font-size:11px;color:#999;">有料テーマ＋Liquidで大幅変更可。ただしShopifyの制約あり</span></td>
+        <td><span style="letter-spacing:2px;color:#c8a400;">●●●●●</span><br><span style="font-size:11px;color:#999;">完全自由。Figmaデザインをそのまま実装可能</span></td>
+        <td class="note">アーティストのこだわりに応えるには独自ECが最適</td>
+      </tr>
+      <tr>
+        <td>HTML/CSSカスタマイズ</td>
+        <td><span class="badge na">対象外</span></td>
+        <td class="cost-paid">2〜5万円</td>
+        <td class="cost-paid">工数内（完全自由）</td>
+        <td class="note">BASEはテーマ選択のみ</td>
+      </tr>
+      <tr style="background:#f7f5f0;"><td colspan="5" style="font-size:11px;font-weight:600;color:#999;padding:0.4rem 1rem;">初期構築</td></tr>
+      <tr>
+        <td>サイト構築・デプロイ</td>
+        <td><span class="badge self">クライアント対応</span><br><span style="font-size:11px;color:#999;">BASE管理画面で設定</span></td>
+        <td><span class="badge self">クライアント対応</span><br><span style="font-size:11px;color:#999;">Shopify管理画面で設定</span></td>
+        <td class="cost-paid">工数内<br><span style="font-size:11px;color:#999;">要件定義〜本番デプロイまで一括</span></td>
+        <td class="note"></td>
+      </tr>
+      <tr>
+        <td>決済設定</td>
+        <td><span class="badge self">クライアント対応</span><br><span style="font-size:11px;color:#999;">管理画面で設定のみ</span></td>
+        <td><span class="badge self">クライアント対応</span><br><span style="font-size:11px;color:#999;">管理画面で設定のみ</span></td>
+        <td class="cost-paid">工数内<br><span style="font-size:11px;color:#999;">Stripe Checkout APIの実装込み</span></td>
+        <td class="note"></td>
+      </tr>
+      <tr>
+        <td>自動デプロイ設定</td>
+        <td><span class="badge na">対象外</span></td>
+        <td><span class="badge na">対象外</span></td>
+        <td class="cost-paid">工数内<br><span style="font-size:11px;color:#999;">Sanity保存→Cloudflare自動ビルド</span></td>
+        <td class="note">一度設定すれば以後は自動</td>
+      </tr>
+      <tr style="background:#f7f5f0;"><td colspan="5" style="font-size:11px;font-weight:600;color:#999;padding:0.4rem 1rem;">商品・運用（開設後）</td></tr>
+      <tr>
+        <td>商品登録・更新</td>
+        <td><span class="badge self">クライアント対応</span><br><span style="font-size:11px;color:#999;">BASE管理画面で操作</span></td>
+        <td><span class="badge self">クライアント対応</span><br><span style="font-size:11px;color:#999;">Shopify管理画面で操作</span></td>
+        <td><span class="badge self">クライアント対応</span><br><span style="font-size:11px;color:#999;">Sanity Studioで操作</span></td>
+        <td class="note"></td>
+      </tr>
+      <tr>
+        <td>注文管理・売上確認</td>
+        <td><span class="badge self">クライアント対応</span><br><span style="font-size:11px;color:#999;">BASE管理画面で確認</span></td>
+        <td><span class="badge self">クライアント対応</span><br><span style="font-size:11px;color:#999;">Shopify管理画面で確認</span></td>
+        <td><span class="badge self">クライアント対応</span><br><span style="font-size:11px;color:#999;">Stripe Dashboardで確認</span></td>
+        <td class="note"></td>
+      </tr>
+      <tr>
+        <td>在庫管理</td>
+        <td><span class="badge self">クライアント対応</span></td>
+        <td><span class="badge self">クライアント対応</span></td>
+        <td><span class="badge self">クライアント対応</span><br><span style="font-size:11px;color:#999;">Sanity Studioで操作（工数内で設定済み）</span></td>
+        <td class="note"></td>
+      </tr>
+      <tr>
+        <td>クーポン・セール設定</td>
+        <td><span class="badge self">クライアント対応</span></td>
+        <td><span class="badge self">クライアント対応</span></td>
+        <td><span class="badge self">クライアント対応</span><br><span style="font-size:11px;color:#999;">Stripe Promotion Codeで設定</span></td>
+        <td class="note"></td>
+      </tr>
+      <tr style="background:#f7f5f0;"><td colspan="5" style="font-size:11px;font-weight:600;color:#999;padding:0.4rem 1rem;">インフラ・設定</td></tr>
+      <tr>
+        <td>独自ドメイン設定</td>
+        <td><span class="badge self">クライアント対応</span></td>
+        <td><span class="badge self">クライアント対応</span></td>
+        <td class="cost-paid">工数内<br><span style="font-size:11px;color:#999;">Cloudflare Pagesで設定</span></td>
+        <td class="note"></td>
+      </tr>
+      <tr>
+        <td>GA・SEO・メール通知</td>
+        <td><span class="badge self">クライアント対応</span></td>
+        <td><span class="badge self">クライアント対応</span></td>
+        <td class="cost-paid">工数内<br><span style="font-size:11px;color:#999;">タグ追加・メタデータ・Stripe自動送信</span></td>
+        <td class="note"></td>
+      </tr>
+      <tr style="background:#f7f5f0;"><td colspan="5" style="font-size:11px;font-weight:600;color:#999;padding:0.4rem 1rem;">オプション（別途見積もり）</td></tr>
+      <tr>
+        <td>SNS連携</td>
+        <td><span class="badge self">クライアント対応</span><br><span style="font-size:11px;color:#999;">標準機能として搭載</span></td>
+        <td><span class="badge self">クライアント対応</span><br><span style="font-size:11px;color:#999;">標準機能として搭載</span></td>
+        <td class="cost-paid">別途見積もり<br><span style="font-size:11px;color:#999;">OAuth認証・API連携の実装が必要</span></td>
+        <td class="note">BASE/ShopifyはOAuth連携が標準装備</td>
+      </tr>
+      <tr>
+        <td>多言語化・海外対応</td>
+        <td><span class="badge na">対象外</span><br><span style="font-size:11px;color:#999;">機能が弱く非推奨</span></td>
+        <td class="cost-paid">〜1万円</td>
+        <td class="cost-paid">別途見積もり</td>
+        <td class="note"></td>
+      </tr>
+      <tr style="background:#f7f5f0;"><td colspan="5" style="font-size:11px;font-weight:600;color:#999;padding:0.4rem 1rem;">クライアント自身で手配</td></tr>
+      <tr>
+        <td>ロゴ・バナー・ヘッダー画像制作</td>
+        <td><span class="badge self">クライアント対応</span></td>
+        <td><span class="badge self">クライアント対応</span></td>
+        <td><span class="badge self">クライアント対応</span></td>
+        <td class="note">デザイナーへの依頼を推奨</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <!-- SP版タブ -->
+  <div class="sp-tabs">
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab(this,'tab-base')">BASE</button>
+      <button class="tab-btn" onclick="switchTab(this,'tab-shopify')">Shopify</button>
+      <button class="tab-btn" onclick="switchTab(this,'tab-custom')">独自EC</button>
+    </div>
+
+    <!-- BASE -->
+    <div class="tab-panel active" id="tab-base">
+      <div class="sp-section-label">デザイン</div>
+      <div class="sp-row"><span class="sp-row-label">カスタマイズ幅</span><span class="sp-row-value">●●○○○<span class="sub">テーマ選択のみ。一部カラー・フォント変更可</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">HTML/CSS編集</span><span class="sp-row-value"><span class="badge na">対象外</span></span></div>
+      <div class="sp-section-label">初期構築</div>
+      <div class="sp-row"><span class="sp-row-label">サイト構築</span><span class="sp-row-value"><span class="badge self">クライアント対応</span><span class="sub">BASE管理画面で設定</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">決済設定</span><span class="sp-row-value"><span class="badge self">クライアント対応</span><span class="sub">管理画面で設定のみ</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">自動デプロイ</span><span class="sp-row-value"><span class="badge na">対象外</span></span></div>
+      <div class="sp-section-label">商品・運用（開設後）</div>
+      <div class="sp-row"><span class="sp-row-label">商品登録・更新</span><span class="sp-row-value"><span class="badge self">クライアント対応</span><span class="sub">BASE管理画面で操作</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">注文管理・売上確認</span><span class="sp-row-value"><span class="badge self">クライアント対応</span><span class="sub">BASE管理画面で確認</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">在庫管理</span><span class="sp-row-value"><span class="badge self">クライアント対応</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">クーポン・セール</span><span class="sp-row-value"><span class="badge self">クライアント対応</span></span></div>
+      <div class="sp-section-label">インフラ・設定</div>
+      <div class="sp-row"><span class="sp-row-label">独自ドメイン</span><span class="sp-row-value"><span class="badge self">クライアント対応</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">GA・SEO・メール</span><span class="sp-row-value"><span class="badge self">クライアント対応</span></span></div>
+      <div class="sp-section-label">オプション</div>
+      <div class="sp-row"><span class="sp-row-label">SNS連携</span><span class="sp-row-value"><span class="badge self">クライアント対応</span><span class="sub">標準機能として搭載</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">多言語・海外対応</span><span class="sp-row-value"><span class="badge na">対象外</span><span class="sub">機能が弱く非推奨</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">ロゴ・バナー制作</span><span class="sp-row-value"><span class="badge self">クライアント対応</span></span></div>
+    </div>
+
+    <!-- Shopify -->
+    <div class="tab-panel" id="tab-shopify">
+      <div class="sp-section-label">デザイン</div>
+      <div class="sp-row"><span class="sp-row-label">カスタマイズ幅</span><span class="sp-row-value">●●●●○<span class="sub">有料テーマ＋Liquidで大幅変更可</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">HTML/CSS編集</span><span class="sp-row-value cost-paid">2〜5万円</span></div>
+      <div class="sp-section-label">初期構築</div>
+      <div class="sp-row"><span class="sp-row-label">サイト構築</span><span class="sp-row-value"><span class="badge self">クライアント対応</span><span class="sub">Shopify管理画面で設定</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">決済設定</span><span class="sp-row-value"><span class="badge self">クライアント対応</span><span class="sub">管理画面で設定のみ</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">自動デプロイ</span><span class="sp-row-value"><span class="badge na">対象外</span></span></div>
+      <div class="sp-section-label">商品・運用（開設後）</div>
+      <div class="sp-row"><span class="sp-row-label">商品登録・更新</span><span class="sp-row-value"><span class="badge self">クライアント対応</span><span class="sub">Shopify管理画面で操作</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">注文管理・売上確認</span><span class="sp-row-value"><span class="badge self">クライアント対応</span><span class="sub">Shopify管理画面で確認</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">在庫管理</span><span class="sp-row-value"><span class="badge self">クライアント対応</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">クーポン・セール</span><span class="sp-row-value"><span class="badge self">クライアント対応</span></span></div>
+      <div class="sp-section-label">インフラ・設定</div>
+      <div class="sp-row"><span class="sp-row-label">独自ドメイン</span><span class="sp-row-value"><span class="badge self">クライアント対応</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">GA・SEO・メール</span><span class="sp-row-value"><span class="badge self">クライアント対応</span></span></div>
+      <div class="sp-section-label">オプション</div>
+      <div class="sp-row"><span class="sp-row-label">SNS連携</span><span class="sp-row-value"><span class="badge self">クライアント対応</span><span class="sub">標準機能として搭載</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">多言語・海外対応</span><span class="sp-row-value cost-paid">〜1万円</span></div>
+      <div class="sp-row"><span class="sp-row-label">ロゴ・バナー制作</span><span class="sp-row-value"><span class="badge self">クライアント対応</span></span></div>
+    </div>
+
+    <!-- 独自EC -->
+    <div class="tab-panel" id="tab-custom">
+      <div class="sp-section-label">デザイン</div>
+      <div class="sp-row"><span class="sp-row-label">カスタマイズ幅</span><span class="sp-row-value">●●●●●<span class="sub">完全自由。Figmaデザインをそのまま実装可能</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">HTML/CSS編集</span><span class="sp-row-value cost-paid">工数内（完全自由）</span></div>
+      <div class="sp-section-label">初期構築</div>
+      <div class="sp-row"><span class="sp-row-label">サイト構築</span><span class="sp-row-value cost-paid">工数内<span class="sub">要件定義〜本番デプロイまで一括</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">決済設定</span><span class="sp-row-value cost-paid">工数内<span class="sub">Stripe Checkout APIの実装込み</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">自動デプロイ</span><span class="sp-row-value cost-paid">工数内<span class="sub">Sanity保存→Cloudflare自動ビルド</span></span></div>
+      <div class="sp-section-label">商品・運用（開設後）</div>
+      <div class="sp-row"><span class="sp-row-label">商品登録・更新</span><span class="sp-row-value"><span class="badge self">クライアント対応</span><span class="sub">Sanity Studioで操作</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">注文管理・売上確認</span><span class="sp-row-value"><span class="badge self">クライアント対応</span><span class="sub">Stripe Dashboardで確認</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">在庫管理</span><span class="sp-row-value"><span class="badge self">クライアント対応</span><span class="sub">Sanity Studioで操作（工数内で設定済み）</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">クーポン・セール</span><span class="sp-row-value"><span class="badge self">クライアント対応</span><span class="sub">Stripe Promotion Codeで設定</span></span></div>
+      <div class="sp-section-label">インフラ・設定</div>
+      <div class="sp-row"><span class="sp-row-label">独自ドメイン</span><span class="sp-row-value cost-paid">工数内<span class="sub">Cloudflare Pagesで設定</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">GA・SEO・メール</span><span class="sp-row-value cost-paid">工数内<span class="sub">タグ追加・メタデータ・Stripe自動送信</span></span></div>
+      <div class="sp-section-label">オプション</div>
+      <div class="sp-row"><span class="sp-row-label">SNS連携</span><span class="sp-row-value cost-paid">別途見積もり<span class="sub">OAuth認証・API連携の実装が必要</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">多言語・海外対応</span><span class="sp-row-value cost-paid">別途見積もり</span></div>
+      <div class="sp-row"><span class="sp-row-label">ロゴ・バナー制作</span><span class="sp-row-value"><span class="badge self">クライアント対応</span></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 独自EC工数内訳 ===== -->
+<section>
+  <h2>独自EC 工数内訳（3,000円/h）</h2>
+  <div class="kosu-grid">
+    <div>
+      <p class="kosu-title">フルスクラッチ</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>作業項目</th><th class="right">工数</th><th class="right">費用</th></tr></thead>
+        <tbody>
+          <tr><td>要件定義・設計</td><td class="right">16〜24h</td><td class="right cost-paid">4.8〜7.2万円</td></tr>
+          <tr><td>商品一覧・詳細ページ</td><td class="right">20〜40h</td><td class="right cost-paid">6〜12万円</td></tr>
+          <tr><td>カート・決済（Stripe）</td><td class="right">40〜80h</td><td class="right cost-paid">12〜24万円</td></tr>
+          <tr><td>注文管理・会員管理画面</td><td class="right">30〜60h</td><td class="right cost-paid">9〜18万円</td></tr>
+          <tr><td>SNS連携・クーポン・在庫管理</td><td class="right">30〜60h</td><td class="right cost-paid">9〜18万円</td></tr>
+          <tr><td>GA・メール・ドメイン設定</td><td class="right">10〜20h</td><td class="right cost-paid">3〜6万円</td></tr>
+          <tr><td>テスト・デバッグ・デプロイ</td><td class="right">20〜40h</td><td class="right cost-paid">6〜12万円</td></tr>
+          <tr class="total-row"><td>合計</td><td class="right">166〜324h</td><td class="right cost-paid">49.8〜97.2万円</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+    <div>
+      <p class="kosu-title">Sanity構成（今回の提案）</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>作業項目</th><th class="right">工数</th><th class="right">費用</th></tr></thead>
+        <tbody>
+          <tr><td>要件定義・設計</td><td class="right">2〜3h</td><td class="right cost-paid">0.6〜0.9万円</td></tr>
+          <tr><td>Sanityスキーマ・Studio設定</td><td class="right">2〜3h</td><td class="right cost-paid">0.6〜0.9万円</td></tr>
+          <tr><td>Next.js商品ページ実装</td><td class="right">6〜9h</td><td class="right cost-paid">1.8〜2.7万円</td></tr>
+          <tr><td>Stripe Checkout実装<br><span style="font-size:10px;color:#999;">Webhook込み</span></td><td class="right">4〜6h</td><td class="right cost-paid">1.2〜1.8万円</td></tr>
+          <tr><td>自動デプロイ設定</td><td class="right">1〜2h</td><td class="right cost-paid">0.3〜0.6万円</td></tr>
+          <tr><td>デザイン・ブランディング</td><td class="right">7〜11h</td><td class="right cost-paid">2.1〜3.3万円</td></tr>
+          <tr><td>テスト・デバッグ・デプロイ</td><td class="right">4〜5h</td><td class="right cost-paid">1.2〜1.5万円</td></tr>
+          <tr class="total-row"><td>合計</td><td class="right">26〜39h</td><td class="right cost-paid">7.8〜11.7万円</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+  <p style="font-size:11px;color:#999;padding:0.75rem 1rem;">※Sanity構成：Sanity.io（無料）+ Next.js + Stripe Checkout + Cloudflare Pages（無料）。アーティスト自身がSanity Studioで商品管理・更新可能。保存時に自動デプロイ。</p>
+</section>
+
+<!-- ===== 継続費用 ===== -->
+<section class="ongoing">
+  <h2>継続費用（月額・年額）</h2>
+
+  <!-- PC版 -->
+  <div class="table-wrap pc-only">
+  <table>
+    <thead>
+      <tr>
+        <th>項目</th>
+        <th>BASE（無料プラン）</th>
+        <th>BASE（有料プラン）</th>
+        <th>Shopify Basic</th>
+        <th>独自EC（Cloudflare）</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>月額費用</td><td>0円</td><td>1,580円/月</td><td>約3,700円/月（$25）</td><td>0円（完全無料）</td></tr>
+      <tr><td>販売手数料</td><td>6.6%</td><td>0%</td><td>—</td><td>—</td></tr>
+      <tr><td>決済手数料</td><td>3.6%＋40円/件</td><td>3.6%＋40円/件</td><td>2%（Basic）</td><td>Stripe: 3.6%（国内）</td></tr>
+      <tr>
+        <td>独自ドメイン<br><span style="font-size:11px;color:#999;">任意</span></td>
+        <td>〜1,500円/年<br><span style="font-size:11px;color:#999;">なければ yourshop.base.shop</span></td>
+        <td>〜1,500円/年<br><span style="font-size:11px;color:#999;">なければ yourshop.base.shop</span></td>
+        <td>〜1,500円/年<br><span style="font-size:11px;color:#999;">なければ yourshop.myshopify.com</span></td>
+        <td>〜1,500円/年<br><span style="font-size:11px;color:#999;">なければ yoursite.pages.dev（無料）</span></td>
+      </tr>
+      <tr><td>SSL証明書</td><td>無料（自動）</td><td>無料（自動）</td><td>無料（自動）</td><td>無料（Cloudflare）</td></tr>
+      <tr class="total-row">
+        <td>ランニングコスト目安</td>
+        <td>手数料のみ</td>
+        <td>約2万円/年〜</td>
+        <td>約5万円/年〜</td>
+        <td>独自ドメインなし：<strong>完全無料</strong><br>独自ドメインあり：約1,500円/年のみ</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <!-- SP版タブ -->
+  <div class="sp-tabs">
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab(this,'rc-base-free')">BASE無料</button>
+      <button class="tab-btn" onclick="switchTab(this,'rc-base-paid')">BASE有料</button>
+      <button class="tab-btn" onclick="switchTab(this,'rc-shopify')">Shopify</button>
+      <button class="tab-btn" onclick="switchTab(this,'rc-custom')">独自EC</button>
+    </div>
+    <div class="tab-panel active" id="rc-base-free">
+      <div class="sp-row"><span class="sp-row-label">月額費用</span><span class="sp-row-value">0円</span></div>
+      <div class="sp-row"><span class="sp-row-label">販売手数料</span><span class="sp-row-value">6.6%</span></div>
+      <div class="sp-row"><span class="sp-row-label">決済手数料</span><span class="sp-row-value">3.6%＋40円/件</span></div>
+      <div class="sp-row"><span class="sp-row-label">独自ドメイン</span><span class="sp-row-value">〜1,500円/年<span class="sub">なければ yourshop.base.shop</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">SSL</span><span class="sp-row-value">無料（自動）</span></div>
+      <div class="sp-row total-row"><span class="sp-row-label">目安</span><span class="sp-row-value">手数料のみ</span></div>
+    </div>
+    <div class="tab-panel" id="rc-base-paid">
+      <div class="sp-row"><span class="sp-row-label">月額費用</span><span class="sp-row-value">1,580円/月</span></div>
+      <div class="sp-row"><span class="sp-row-label">販売手数料</span><span class="sp-row-value">0%</span></div>
+      <div class="sp-row"><span class="sp-row-label">決済手数料</span><span class="sp-row-value">3.6%＋40円/件</span></div>
+      <div class="sp-row"><span class="sp-row-label">独自ドメイン</span><span class="sp-row-value">〜1,500円/年<span class="sub">なければ yourshop.base.shop</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">SSL</span><span class="sp-row-value">無料（自動）</span></div>
+      <div class="sp-row total-row"><span class="sp-row-label">目安</span><span class="sp-row-value">約2万円/年〜</span></div>
+    </div>
+    <div class="tab-panel" id="rc-shopify">
+      <div class="sp-row"><span class="sp-row-label">月額費用</span><span class="sp-row-value">約3,700円/月</span></div>
+      <div class="sp-row"><span class="sp-row-label">販売手数料</span><span class="sp-row-value">—</span></div>
+      <div class="sp-row"><span class="sp-row-label">決済手数料</span><span class="sp-row-value">2%（Basic）</span></div>
+      <div class="sp-row"><span class="sp-row-label">独自ドメイン</span><span class="sp-row-value">〜1,500円/年<span class="sub">なければ yourshop.myshopify.com</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">SSL</span><span class="sp-row-value">無料（自動）</span></div>
+      <div class="sp-row total-row"><span class="sp-row-label">目安</span><span class="sp-row-value">約5万円/年〜</span></div>
+    </div>
+    <div class="tab-panel" id="rc-custom">
+      <div class="sp-row"><span class="sp-row-label">月額費用</span><span class="sp-row-value">0円（完全無料）</span></div>
+      <div class="sp-row"><span class="sp-row-label">販売手数料</span><span class="sp-row-value">—</span></div>
+      <div class="sp-row"><span class="sp-row-label">決済手数料</span><span class="sp-row-value">Stripe 3.6%（国内）</span></div>
+      <div class="sp-row"><span class="sp-row-label">独自ドメイン</span><span class="sp-row-value">〜1,500円/年<span class="sub">なければ yoursite.pages.dev（無料）</span></span></div>
+      <div class="sp-row"><span class="sp-row-label">SSL</span><span class="sp-row-value">無料（Cloudflare）</span></div>
+      <div class="sp-row total-row"><span class="sp-row-label">目安</span><span class="sp-row-value">ドメインなし：完全無料<br>ドメインあり：約1,500円/年のみ</span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+function switchTab(btn, panelId) {
+  // 同じtab-barの兄弟ボタン全部からactiveを外す
+  btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  // 同じsp-tabsの子パネル全部からactiveを外す
+  btn.closest('.sp-tabs').querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(panelId).classList.add('active');
+}
+</script>
+</body>
+</html>
